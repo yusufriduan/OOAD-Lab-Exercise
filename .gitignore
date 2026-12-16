@@ -1,4 +1,21 @@
+# Compiled Java Binaries & BlueJ metadatas
 *.class
 *.ctxt
 README.TXT
 doc
+
+# IntelliJ IDEA local project & SDK paths
+.idea/
+*.iml
+out/
+
+# VS Code local classpath & build cache
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# OS & Temp files
+.DS_Store
+Thumbs.db
