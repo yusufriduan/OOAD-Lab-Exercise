@@ -1,0 +1,8 @@
+id      , name              , email                         , role               , extra
+STU-01  , Aina Rahman       , aina.rahman@student.mmu.edu.my, Student
+STU-02  , Mohd Faizal       , mohd.faizal@student.mmu.edu.my, Student
+ASV-01  , Athirah Mahmud    , athirah.mahmud@mmu.edu.my     , Academic Supervisor
+ASV-02  , Dr. Lim Wei       , lim.wei@mmu.edu.my            , Academic Supervisor
+CSV-01  , Mr. Tan Lee       , tan.lee@tranglo.com           , Company Supervisor , Tranglo
+CSV-02  , Ms. Cheng Loi Tan , cheng.loi.tan@hle.com         , Company Supervisor , Hong Leong Bank Berhad
+COORD-01, Dr. Harisah Amelia, harisah.amelia@mmu.edu.my     , Coordinator
