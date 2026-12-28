@@ -6,7 +6,8 @@ public class CustomButton extends Button {
     public enum Variant {
         PRIMARY, // Blue button for primary actions
         SECONDARY, // Gray button for secondary actions (Switch User)
-        DANGER // Red button for destructive actions (Cancel, Reject)
+        DANGER, // Red button for destructive actions (Cancel, Reject)
+        DEFAULT // Default button style (can be used for general actions)
     }
 
     private final String baseStyle;
@@ -29,6 +30,10 @@ public class CustomButton extends Button {
             case DANGER:
                 baseStyle = commonStyle + "-fx-background-color: #dc2626; -fx-text-fill: white;";
                 hoverStyle = commonStyle + "-fx-background-color: #b91c1c; -fx-text-fill: white;";
+                break;
+            case DEFAULT:
+                baseStyle = commonStyle + "-fx-background-color: #4a90e2; -fx-text-fill: white;";
+                hoverStyle = commonStyle + "-fx-background-color: #357ab8; -fx-text-fill: white;";
                 break;
             default:
                 baseStyle = commonStyle + "-fx-background-color: #4a90e2; -fx-text-fill: white;";

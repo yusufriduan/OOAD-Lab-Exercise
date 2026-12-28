@@ -1,6 +1,7 @@
 package ui.components;
 
 import javafx.geometry.*;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import model.*;
@@ -29,18 +30,24 @@ public class Header extends HBox {
         getChildren().addAll(titleBox, spacer, rightBox);
     }
 
-    // Alternate constructor for screens without user info, just an action button on the right
-    public Header(String rightTagText) {
+    // Alternate constructor for pages that require a right-aligned tag, subtitle, and optional action node (like a button)
+    public Header(String rightTagText, String rightSubtitleText, Node rightActionNode) {
         initBaseStyle();
 
-        VBox titleBox = createTitleBox();
+        Label rightTagLabel = new Label(rightTagText);
+        Label rightTagSubtitle = new Label(rightSubtitleText);
+        rightTagLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        rightTagSubtitle.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+        VBox leftBox = new VBox(2, rightTagLabel, rightTagSubtitle);
+        leftBox.setAlignment(Pos.CENTER_LEFT);
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label rightTagLabel = new Label(rightTagText);
-        rightTagLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");
-
-        getChildren().addAll(titleBox, spacer, rightTagLabel);
+        getChildren().addAll(leftBox, spacer);
+        if (rightActionNode != null) {
+            getChildren().add(rightActionNode);
+        }
     }
 
     private void initBaseStyle() {
