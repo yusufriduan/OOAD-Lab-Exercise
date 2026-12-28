@@ -54,7 +54,7 @@ public class StudentDashboard {
         root.setCenter(scrollPane);
 
         showOpportunitiesTab(); // Show the first tab by default
-        return new Scene(root, 800, 600);
+        return new Scene(root, 1024, 640);
     }
 
     private void showOpportunitiesTab() {
