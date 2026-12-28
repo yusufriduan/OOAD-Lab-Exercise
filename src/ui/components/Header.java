@@ -17,16 +17,7 @@ public class Header extends HBox {
         Label userLabel = new Label(currentUser.getName() + " (" + currentUser.getRole() + ")");
         userLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");
 
-        Button switchBtn = new Button("Switch User");
-        switchBtn.setStyle(
-            "-fx-background-color: #2b2b2b;" +
-            "-fx-text-fill: white;" +
-            "-fx-font-size: 13px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-padding: 8 16;" +
-            "-fx-background-radius: 8;" +
-            "-fx-cursor: hand;"
-        );
+        CustomButton switchBtn = new CustomButton("Switch User", CustomButton.Variant.SECONDARY);
         switchBtn.setOnAction(e -> {
             if (onLogout != null) {
                 onLogout.run();
@@ -56,9 +47,8 @@ public class Header extends HBox {
         setAlignment(Pos.CENTER_LEFT);
         setPadding(new Insets(16, 24, 16, 24));
         setStyle(
-            "-fx-background-color: #6b6b6b;" +
+            "-fx-background-color: #19243A;" +
             "-fx-background-radius: 12;" +
-            "-fx-border-color: #8a8a8a;" +
             "-fx-border-radius: 12;"
         );
     }

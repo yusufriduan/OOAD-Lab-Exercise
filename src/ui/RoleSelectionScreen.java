@@ -9,6 +9,7 @@ import javafx.scene.paint.*;
 import javafx.scene.shape.*;
 import javafx.stage.*;
 import model.*;
+import ui.components.CustomButton;
 
 import java.io.File;
 import java.util.*;
@@ -221,17 +222,7 @@ public class RoleSelectionScreen {
         }
 
         // Centered "Continue" button
-        Button continueBtn = new Button("Continue");
-        continueBtn.setDisable(accountDropdown.getItems().isEmpty());
-        continueBtn.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-text-fill: #111111;" +
-            "-fx-font-size: 13px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-padding: 10 24;" +
-            "-fx-background-radius: 8;" +
-            "-fx-cursor: hand;"
-        );
+        CustomButton continueBtn = new CustomButton("Continue", CustomButton.Variant.PRIMARY);
 
         continueBtn.setOnAction(e -> {
             String selected = accountDropdown.getValue();
