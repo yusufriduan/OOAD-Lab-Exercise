@@ -1,4 +1,4 @@
-id, studentId, opportunityId, status, appliedDate
+id, studentId, opportunityId, status, appliedDate, resumeFileName, resumeFileSize
 APP-01, STU-01, OPP-02, Pending, 2026-05-01, resume.pdf, 1.2MB
 APP-02, STU-02, OPP-03, Rejected, 2026-05-02, resume.pdf, 1.2MB
 APP-03, STU-02, OPP-04, Accepted, 2026-05-03, resume.pdf, 1.2MB
