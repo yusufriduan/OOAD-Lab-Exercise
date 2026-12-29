@@ -12,8 +12,9 @@ import java.util.List;
 
 import model.Person;
 import model.Application;
+import model.Opportunity;
 import controller.ApplicationController;
-
+import controller.OpportunityController;
 import ui.components.CustomButton;
 import ui.components.Header;
 import ui.components.NavTab;
@@ -21,13 +22,11 @@ import ui.components.StatusBadge;
 import ui.components.ConfirmDialog;
 
 public class StudentDashboard {
-    private final Stage stage;
     private final Person student;
     private final Runnable onLogout;
     private VBox contentArea;
 
     public StudentDashboard(Stage stage, Person student, Runnable onLogout) {
-        this.stage = stage;
         this.student = student;
         this.onLogout = onLogout;
     }
@@ -67,8 +66,63 @@ public class StudentDashboard {
 
     private void showOpportunitiesTab() {
         contentArea.getChildren().clear();
-        contentArea.getChildren().add(new Label("List of Available Internship Opportunities."));
-        // TODO: Implement the actual list of opportunities with details and apply buttons
+        OpportunityController oppController = new OpportunityController();
+        ApplicationController appController = new ApplicationController();
+
+        java.util.Set<String> appliedOpportunityIds = new java.util.HashSet<>();
+        for (Application app : appController.getApplicationsByStudent(student.getId()))
+            if (app.getOpportunity() != null)
+                appliedOpportunityIds.add(app.getOpportunity().getId());
+
+        List<Opportunity> availableOpportunities = oppController.viewOpportunities().stream()
+            .filter(opp -> !appliedOpportunityIds.contains(opp.getId()) && opp.getFilled() < opp.getCapacity() && "Open".equalsIgnoreCase(opp.getStatus()))
+            .toList();
+
+        TableView<Opportunity> table = new TableView<>();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        table.setItems(FXCollections.observableArrayList(availableOpportunities));
+
+        TableColumn<Opportunity, String> idCol = new TableColumn<>("Company");
+        idCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getCompany()));
+        idCol.setStyle("-fx-alignment: CENTER;");
+
+        TableColumn<Opportunity, String> posCol = new TableColumn<>("Position");
+        posCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getPosition()));
+        posCol.setStyle("-fx-alignment: CENTER;");
+
+        TableColumn<Opportunity, String> locCol = new TableColumn<>("Location and Work Mode");
+        locCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getLocation() + " (" + data.getValue().getWorkMode() + ")"));
+        locCol.setStyle("-fx-alignment: CENTER;");
+
+        TableColumn<Opportunity, String> numAppCol = new TableColumn<>("Capacity");
+        numAppCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getFilled() + "/" + data.getValue().getCapacity()));
+        numAppCol.setStyle("-fx-alignment: CENTER;");
+
+        TableColumn<Opportunity, Void> actionCol = new TableColumn<>("Action");
+        actionCol.setCellFactory(col -> new TableCell<>(){
+            private final CustomButton viewBtn = new CustomButton("View Details", CustomButton.Variant.DEFAULT);
+
+            {
+                setAlignment(Pos.CENTER);
+                viewBtn.setOnAction(e -> {
+                    Opportunity app = getTableView().getItems().get(getIndex());
+                    showOpportunityDetails(app);
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(viewBtn);
+                }
+            }
+        });
+
+        table.getColumns().addAll(List.of(idCol, posCol, locCol, numAppCol, actionCol));
+        contentArea.getChildren().addAll(new Label("List of Available Internship Opportunities."), table);
     }
 
     private void showApplicationsTab() {
@@ -146,86 +200,109 @@ public class StudentDashboard {
         return table;
     }
 
-    private void showApplicationsDetails(Application application) {
-        Stage detailsStage = new Stage();
-        detailsStage.setTitle("Application Details - " + application.getApplicationId());
+    private void showDetailsWindow(Opportunity opportunity, Application application) {
+        boolean isApplied = application != null;
 
+        Stage detailsStage = new Stage();
+        detailsStage.setTitle(isApplied ? "Application Details - " + application.getApplicationId() : "Opportunity Details - " + opportunity.getId());
+
+        VBox rightBox = new VBox(4);
+        rightBox.setAlignment(Pos.CENTER);
+        
+        if(isApplied) {
         StatusBadge badge = new StatusBadge(application.getStatus());
         Label dateLabel = new Label("Applied on: " + application.getFormattedAppliedDate());
         dateLabel.setStyle("-fx-text-fill:white; -fx-font-size: 14px;");
-        VBox rightBox = new VBox(4, badge, dateLabel);
-        rightBox.setAlignment(Pos.CENTER);
-
-        Header detailsHeader = new Header(application.getOpportunity().getPosition(), application.getOpportunity().getCompany(), rightBox);
+        rightBox.getChildren().addAll(badge, dateLabel);
+        } else {
+            CustomButton applyBtn = new CustomButton("Apply", CustomButton.Variant.PRIMARY);
+            applyBtn.setOnAction(e -> {
+                // TODO: Implement resume file upload and validation before applying
+                ConfirmDialog.showConfirm("Apply for Opportunity", "Are you sure you want to apply for this opportunity?",
+                    () -> {
+                        new ApplicationController().apply(student.getId(), opportunity.getId());
+                        detailsStage.close();
+                        showApplicationsTab();
+                    }
+                );
+            });
+            rightBox.getChildren().add(applyBtn);
+        }
+        Header detailsHeader = new Header(opportunity.getPosition(), opportunity.getCompany(), rightBox);
 
         // Details section with scrollable content
         VBox detailsContent = new VBox(12);
         detailsContent.setPadding(new Insets(16));
         detailsContent.setStyle("-fx-background-color: #738BAF; -fx-background-radius: 8;");
         Label descriptionLabel = new Label("About the Job:");
-        Label descriptionContentLabel = new Label(application.getOpportunity().getDescription());
+        Label descriptionContentLabel = new Label(opportunity.getDescription());
         descriptionContentLabel.setWrapText(true);
         descriptionLabel.setWrapText(true);
-        Label locationAndWorkModeLabel = new Label("Location: " + application.getOpportunity().getLocation() + "\nWork Mode: " + application.getOpportunity().getWorkMode());
+        Label locationAndWorkModeLabel = new Label("Location: " + opportunity.getLocation() + "\nWork Mode: " + opportunity.getWorkMode());
         locationAndWorkModeLabel.setWrapText(true);
         descriptionLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
         descriptionContentLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
         locationAndWorkModeLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
         detailsContent.getChildren().addAll(descriptionLabel, descriptionContentLabel, locationAndWorkModeLabel);
 
-        VBox resumeCard = new VBox(10);
-        resumeCard.setPadding(new Insets(16));
-        resumeCard.setStyle("-fx-background-color: #A8BAC5; -fx-background-radius: 8;");
+        VBox cardContainers = new VBox(12, detailsContent);
 
-        HBox headerRow = new HBox(12);
-        headerRow.setAlignment(Pos.CENTER_LEFT);
+        if (isApplied) {
+            VBox resumeCard = new VBox(10);
+            resumeCard.setPadding(new Insets(16));
+            resumeCard.setStyle("-fx-background-color: #A8BAC5; -fx-background-radius: 8;");
 
-        Label sectionTitle = new Label("My Application");
-        sectionTitle.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;");
+            HBox headerRow = new HBox(12);
+            headerRow.setAlignment(Pos.CENTER_LEFT);
 
-        Region headerSpacer = new Region();
-        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+            Label sectionTitle = new Label("My Application");
+            sectionTitle.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;");
 
-        headerRow.getChildren().addAll(sectionTitle, headerSpacer);
-        
-        if("Pending".equalsIgnoreCase(application.getStatus())) {
-            CustomButton withdrawBtn = new CustomButton("Withdraw Application", CustomButton.Variant.DANGER);
-            withdrawBtn.setOnAction(e -> {
-                ConfirmDialog.showConfirm("Withdraw Application", "Are you sure you want to withdraw this application?",
-                    () -> {
-                        new ApplicationController().withdraw(application.getApplicationId());
-                        // TODO: Implement resume file deletion when withdrawing an application
-                        detailsStage.close();
-                        showApplicationsTab();
-                    }
-                );
-            });
-            headerRow.getChildren().add(withdrawBtn);
+            Region headerSpacer = new Region();
+            HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+
+            headerRow.getChildren().addAll(sectionTitle, headerSpacer);
+            
+            if("Pending".equalsIgnoreCase(application.getStatus())) {
+                CustomButton withdrawBtn = new CustomButton("Withdraw Application", CustomButton.Variant.DANGER);
+                withdrawBtn.setOnAction(e -> {
+                    ConfirmDialog.showConfirm("Withdraw Application", "Are you sure you want to withdraw this application?",
+                        () -> {
+                            new ApplicationController().withdraw(application.getApplicationId());
+                            // TODO: Implement resume file deletion when withdrawing an application
+                            detailsStage.close();
+                            showApplicationsTab();
+                        }
+                    );
+                });
+                headerRow.getChildren().add(withdrawBtn);
+            }
+
+            HBox fileRow = new HBox(12);
+            fileRow.setAlignment(Pos.CENTER_LEFT);
+
+            String fileName = (application.getResumeFileName() != null && !application.getResumeFileName().isBlank())
+                ? application.getResumeFileName()
+                : "Resume attachment (Coming soon)";
+            String fileSize = (application.getResumeFileSize() != null && !application.getResumeFileSize().isBlank())
+                ? application.getResumeFileSize()
+                : "—";
+
+            Label fileNameLabel = new Label("📄 " + fileName);
+            fileNameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+
+            Label fileSizeLabel = new Label(fileSize);
+            fileSizeLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+
+            fileRow.getChildren().addAll(fileNameLabel, spacer, fileSizeLabel);
+            resumeCard.getChildren().addAll(headerRow, fileRow);
+
+            cardContainers.getChildren().add(resumeCard);
         }
 
-        HBox fileRow = new HBox(12);
-        fileRow.setAlignment(Pos.CENTER_LEFT);
-
-        String fileName = (application.getResumeFileName() != null && !application.getResumeFileName().isBlank())
-            ? application.getResumeFileName()
-            : "Resume attachment (Coming soon)";
-        String fileSize = (application.getResumeFileSize() != null && !application.getResumeFileSize().isBlank())
-            ? application.getResumeFileSize()
-            : "—";
-
-        Label fileNameLabel = new Label("📄 " + fileName);
-        fileNameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label fileSizeLabel = new Label(fileSize);
-        fileSizeLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
-
-        fileRow.getChildren().addAll(fileNameLabel, spacer, fileSizeLabel);
-        resumeCard.getChildren().addAll(headerRow, fileRow);
-
-        VBox cardContainers = new VBox(12, detailsContent, resumeCard);
         ScrollPane scrollPane = new ScrollPane(cardContainers);
         scrollPane.setFitToWidth(true);
 
@@ -238,5 +315,13 @@ public class StudentDashboard {
         Scene scene = new Scene(detailsRoot, 800, 600);
         detailsStage.setScene(scene);
         detailsStage.show();
+    }
+
+    private void showOpportunityDetails(Opportunity opportunity) {
+        showDetailsWindow(opportunity, null);
+    }
+
+    private void showApplicationsDetails(Application application) {
+        showDetailsWindow(application.getOpportunity(), application);
     }
 }
