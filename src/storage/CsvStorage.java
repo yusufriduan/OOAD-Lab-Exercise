@@ -35,9 +35,15 @@ public class CsvStorage {
         if (Files.exists(path)) {
             try (BufferedReader br = Files.newBufferedReader(path)) {
                 String line;
+                boolean isFirstLine = true;
                 while ((line = br.readLine()) != null) {
-                    String[] values = line.split("\\s*,\\s*");
-                    rows.add(values);
+                    if (isFirstLine) {
+                        isFirstLine = false; // Skip header
+                        continue;
+                    }
+                    if (!line.trim().isEmpty()) {
+                        rows.add(parseCsvLine(line));
+                    }
                 }
             } catch (IOException e) {
                 System.err.println("Error reading CSV " + filename + ": " + e.getMessage());
@@ -65,5 +71,25 @@ public class CsvStorage {
         } catch (IOException e) {
             System.err.println("Error writing CSV " + filename + ": " + e.getMessage());
         }
+    }
+
+    private static String[] parseCsvLine(String line) {
+        List<String> values = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        boolean inQuotes = false;
+
+        for (int i=0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (c == '"') {
+                inQuotes = !inQuotes; // Toggle quote state
+            } else if (c == ',' && !inQuotes) {
+                values.add(current.toString().trim());
+                current.setLength(0); // Reset current
+            } else {
+                current.append(c);
+            }
+        }
+        values.add(current.toString().trim());
+        return values.toArray(new String[0]);
     }
 }

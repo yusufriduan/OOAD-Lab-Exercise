@@ -5,6 +5,7 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 import java.util.*;
 import ui.RoleSelectionScreen;
+import ui.StudentDashboard;
 
 public class Main extends Application {
     private List<Person> loadUsers() {
@@ -43,6 +44,24 @@ public class Main extends Application {
         RoleSelectionScreen picker = new RoleSelectionScreen(primaryStage, users, selectedUser -> {
             System.out.println("Entering as: " + selectedUser.getName() + " (" + selectedUser.getRole() + ")");
             // Switch scene here based on selectedUser's role
+            switch (selectedUser.getRole().toLowerCase()) {
+                case "student":
+                    StudentDashboard studentDashboard = new StudentDashboard(primaryStage, selectedUser, () -> {
+                        // On logout, return to role selection screen
+                        start(primaryStage);
+                    });
+                    primaryStage.setScene(studentDashboard.createScene());
+                    break;
+                // case "academic_supervisor":
+                //     // Load Academic Supervisor Dashboard
+                //     break;
+                // case "company_supervisor":
+                //     // Load Company Supervisor Dashboard
+                //     break;
+                // case "coordinator":
+                //     // Load Coordinator Dashboard
+                //     break;
+            }
         });
 
         picker.show();

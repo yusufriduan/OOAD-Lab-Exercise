@@ -1,6 +1,7 @@
 package ui.components;
 
 import javafx.geometry.*;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import model.*;
@@ -17,16 +18,7 @@ public class Header extends HBox {
         Label userLabel = new Label(currentUser.getName() + " (" + currentUser.getRole() + ")");
         userLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");
 
-        Button switchBtn = new Button("Switch User");
-        switchBtn.setStyle(
-            "-fx-background-color: #2b2b2b;" +
-            "-fx-text-fill: white;" +
-            "-fx-font-size: 13px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-padding: 8 16;" +
-            "-fx-background-radius: 8;" +
-            "-fx-cursor: hand;"
-        );
+        CustomButton switchBtn = new CustomButton("Switch User", CustomButton.Variant.SECONDARY);
         switchBtn.setOnAction(e -> {
             if (onLogout != null) {
                 onLogout.run();
@@ -38,27 +30,32 @@ public class Header extends HBox {
         getChildren().addAll(titleBox, spacer, rightBox);
     }
 
-    // Alternate constructor for screens without user info, just an action button on the right
-    public Header(String rightTagText) {
+    // Alternate constructor for pages that require a right-aligned tag, subtitle, and optional action node (like a button)
+    public Header(String rightTagText, String rightSubtitleText, Node rightActionNode) {
         initBaseStyle();
 
-        VBox titleBox = createTitleBox();
+        Label rightTagLabel = new Label(rightTagText);
+        Label rightTagSubtitle = new Label(rightSubtitleText);
+        rightTagLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        rightTagSubtitle.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+        VBox leftBox = new VBox(2, rightTagLabel, rightTagSubtitle);
+        leftBox.setAlignment(Pos.CENTER_LEFT);
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label rightTagLabel = new Label(rightTagText);
-        rightTagLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");
-
-        getChildren().addAll(titleBox, spacer, rightTagLabel);
+        getChildren().addAll(leftBox, spacer);
+        if (rightActionNode != null) {
+            getChildren().add(rightActionNode);
+        }
     }
 
     private void initBaseStyle() {
         setAlignment(Pos.CENTER_LEFT);
         setPadding(new Insets(16, 24, 16, 24));
         setStyle(
-            "-fx-background-color: #6b6b6b;" +
+            "-fx-background-color: #19243A;" +
             "-fx-background-radius: 12;" +
-            "-fx-border-color: #8a8a8a;" +
             "-fx-border-radius: 12;"
         );
     }
