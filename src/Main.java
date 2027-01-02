@@ -6,6 +6,7 @@ import javafx.stage.Stage;
 import java.util.*;
 import ui.RoleSelectionScreen;
 import ui.StudentDashboard;
+import ui.CoordinatorDashboard;
 
 public class Main extends Application {
     private List<Person> loadUsers() {
@@ -29,9 +30,9 @@ public class Main extends Application {
                 // case "company_supervisor":
                 //     users.add(new CompanySupervisor(id, name, email, extra));
                 //     break;
-                // case "coordinator":
-                //     users.add(new Coordinator(id, name, email, extra));
-                //     break;
+                case "coordinator":
+                    users.add(new Coordinator(id, name, email));
+                    break;
             }
         }
         return users;
@@ -58,9 +59,13 @@ public class Main extends Application {
                 // case "company_supervisor":
                 //     // Load Company Supervisor Dashboard
                 //     break;
-                // case "coordinator":
-                //     // Load Coordinator Dashboard
-                //     break;
+                case "coordinator":
+                    CoordinatorDashboard coordinatorDashboard = new CoordinatorDashboard(primaryStage, selectedUser, () -> {
+                        // On logout, return to role selection screen
+                        start(primaryStage);
+                    });
+                    primaryStage.setScene(coordinatorDashboard.createScene());
+                    break;
             }
         });
 
